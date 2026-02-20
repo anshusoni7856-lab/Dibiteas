@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DibiTeas – Diabetes Analyzer</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:Poppins, sans-serif; }
+
+    body {
+        animation: bgColor 12s infinite alternate;
+        padding: 40px;
+        transition: 0.4s;
+    }
+
+    @keyframes bgColor {
+        0% { background: #050510; }
+        25% { background: #0a1a24; }
+        50% { background: #101a33; }
+        75% { background: #1b1037; }
+        100% { background: #250f2c; }
+    }
+
+    /* Floating particles */
+    .particle {
+        position: fixed;
+        width: 8px; height: 8px;
+        background: rgba(0,255,255,0.55);
+        border-radius: 50%;
+        animation: float 12s infinite linear;
+        filter: blur(1.5px);
+    }
+
+    @keyframes float {
+        from { transform: translateY(100vh) rotate(0deg); }
+        to { transform: translateY(-20vh) rotate(360deg); }
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        padding: 30px;
+        background: rgba(255,255,255,0.07);
+        border-radius: 20px;
+        backdrop-filter: blur(12px);
+        border: 1px solid cyan;
+        box-shadow: 0 0 25px rgba(0,255,255,0.35);
+    }
+
+    h1 {
+        text-align:center;
+        font-size: 36px;
+        margin-bottom: 20px;
+        color: cyan;
+        text-shadow:0 0 20px cyan;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px 25px;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 700px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .input-box { display: flex; flex-direction: column; }
+
+    label {
+        font-size: 16px;
+        color: cyan;
+        margin-bottom: 6px;
+    }
+
+    input, select {
+        padding: 12px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.15);
+        border: 1px solid cyan;
+        color: white;
+        font-size: 15px;
+    }
+
+    button {
+        width: 100%;
+        padding: 13px;
+        border-radius: 10px;
+        border: none;
+        font-size: 18px;
+        font-weight: 600;
+        background: cyan;
+        color: black;
+        cursor: pointer;
+        margin-top: 25px;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        transform: scale(1.04);
+        box-shadow: 0 0 20px cyan;
+    }
+
+    /* Sections */
+    .section {
+        background: rgba(0,255,255,0.12);
+        padding: 20px;
+        margin-top: 25px;
+        border-left:4px solid cyan;
+        border-radius:15px;
+        color:white;
+    }
+
+    #downloadBtn {
+        background:#00ff99;
+        display:none;
+    }
+
+    /* Rating Popup */
+    #ratingPopup {
+        position: fixed;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%) scale(0.8);
+        background: #000000ee;
+        padding: 25px;
+        border-radius: 15px;
+        border: 2px solid cyan;
+        color: white;
+        box-shadow: 0 0 25px cyan;
+        display: none;
+        text-align: center;
+        width: 300px;
+        transition: 0.4s ease;
+    }
+
+    #ratingPopup.active {
+        display: block;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    .stars span {
+        font-size: 35px;
+        cursor: pointer;
+        margin: 5px;
+        transition: 0.2s;
+    }
+
+    .stars span:hover {
+        transform: scale(1.2);
+        color: gold;
+    }
+
+    /* Logout Button */
+    #logoutBtn {
+        width: 100%;
+        background: linear-gradient(135deg, #00eaff, #007bff);
+        padding: 14px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+        border: none;
+        font-size: 18px;
+        letter-spacing: 1px;
+        box-shadow: 0 0 12px rgba(0, 200, 255, 0.8);
+        transition: 0.3s ease;
+        margin-top: 40px;
+    }
+
+    #logoutBtn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 25px cyan;
+    }
+
+</style>
+</head>
+<body>
+
+<!-- Floating particles -->
+<script>
+for (let i = 0; i < 30; i++) {
+    let p = document.createElement("div");
+    p.classList.add("particle");
+    p.style.left = Math.random()*100 + "vw";
+    p.style.animationDelay = Math.random()*12 + "s";
+    document.body.appendChild(p);
+}
+</script>
+
+<div class="container">
+
+    <h1>💙 Diabetes Prediction & Health Analyzer</h1>
+
+    <form id="predictForm">
+
+        <div class="form-grid">
+
+            <div class="input-box">
+                <label>Pregnancies</label>
+                <input type="number" id="Pregnancies" required>
+            </div>
+
+            <div class="input-box">
+                <label>Glucose</label>
+                <input type="number" id="Glucose" required>
+            </div>
+
+            <div class="input-box">
+                <label>Blood Pressure</label>
+                <input type="number" id="BloodPressure" required>
+            </div>
+
+            <div class="input-box">
+                <label>Skin Thickness</label>
+                <input type="number" id="SkinThickness" required>
+            </div>
+
+            <div class="input-box">
+                <label>Insulin</label>
+                <input type="number" id="Insulin" required>
+            </div>
+
+            <div class="input-box">
+                <label>BMI</label>
+                <input type="number" id="BMI" step="any" required>
+            </div>
+
+            <div class="input-box">
+                <label>Diabetes Pedigree Function</label>
+                <input type="number" id="DiabetesPedigreeFunction" step="any" required>
+            </div>
+
+            <div class="input-box">
+                <label>Age</label>
+                <input type="number" id="Age" required>
+            </div>
+
+        </div>
+
+        <button type="submit">Predict Diabetes</button>
+
+    </form>
+
+    <div id="reportArea">
+
+        <div id="result" class="section" style="display:none;"></div>
+
+        <div id="routineForm" class="section" style="display:none;">
+            <h3>🧠 Tell Your Daily Routine</h3>
+
+            <div class="form-grid">
+                <div class="input-box">
+                    <label>Sleep Hours</label>
+                    <input type="number" id="sleep">
+                </div>
+
+                <div class="input-box">
+                    <label>Water Intake (Liters)</label>
+                    <input type="number" id="water">
+                </div>
+
+                <div class="input-box">
+                    <label>Physical Activity</label>
+                    <select id="activity">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+
+                <div class="input-box">
+                    <label>Diet Quality</label>
+                    <select id="food">
+                        <option value="healthy">Healthy</option>
+                        <option value="average">Average</option>
+                        <option value="bad">Unhealthy</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="generateRoutine()" style="background:#00eaff;">Get Personalized Tips</button>
+        </div>
+
+        <div id="sugg" class="section" style="display:none;"></div>
+        <div id="smartTips" class="section" style="display:none;"></div>
+
+    </div>
+
+    <button id="downloadBtn">📄 Download PDF Report</button>
+
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+
+</div>
+
+<!-- Rating Popup -->
+<div id="ratingPopup">
+    <h3>❤️ Rate Your Experience</h3>
+    <div class="stars">
+        <span onclick="rate(1)">⭐</span>
+        <span onclick="rate(2)">⭐</span>
+        <span onclick="rate(3)">⭐</span>
+        <span onclick="rate(4)">⭐</span>
+        <span onclick="rate(5)">⭐</span>
+    </div>
+</div>
+
+<script>
+
+// Logout
+function logout() {
+    alert("You have been logged out.");
+    window.location.href = "/";
+}
+
+// Prediction Submit
+document.getElementById("predictForm").onsubmit = async (e) => {
+    e.preventDefault();
+
+    let data = {
+        Pregnancies: parseFloat(Pregnancies.value),
+        Glucose: parseFloat(Glucose.value),
+        BloodPressure: parseFloat(BloodPressure.value),
+        SkinThickness: parseFloat(SkinThickness.value),
+        Insulin: parseFloat(Insulin.value),
+        BMI: parseFloat(BMI.value),
+        DiabetesPedigreeFunction: parseFloat(DiabetesPedigreeFunction.value),
+        Age: parseFloat(Age.value)
+    };
+
+    let res = await fetch("/predict", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body:JSON.stringify(data)
+    });
+
+    let out = await res.json();
+
+    let risk = out.prediction === 1 ? "⚠️ High Diabetes Risk" : "✅ Low Diabetes Risk";
+    let color = out.prediction === 1 ? "#ff4444" : "#00ff88";
+
+    let resultBox = document.getElementById("result");
+    resultBox.style.display = "block";
+    resultBox.innerHTML = `
+        <h2 style="color:${color}; text-shadow:0 0 15px ${color};">${risk}</h2>
+        <p><b>Probability Score:</b> ${out.probability}</p>
+    `;
+
+    let sugMsg = out.prediction === 1
+        ? `✔ Reduce sugar intake<br>✔ Walk daily<br>✔ Eat high-fiber foods`
+        : `✔ Maintain your lifestyle<br>✔ Exercise daily`;
+
+    let sug = document.getElementById("sugg");
+    sug.style.display = "block";
+    sug.innerHTML = `<b>AI Suggestions:</b><br><br>${sugMsg}`;
+
+    document.getElementById("routineForm").style.display = "block";
+    document.getElementById("downloadBtn").style.display = "block";
+
+    // Open rating popup gently
+    setTimeout(() => {
+        document.getElementById("ratingPopup").classList.add("active");
+    }, 1000);
+};
+
+function generateRoutine() {
+    let sleep = document.getElementById("sleep").value;
+    let water = document.getElementById("water").value;
+    let activity = document.getElementById("activity").value;
+    let food = document.getElementById("food").value;
+
+    let tips = "<h3>🩺 Personalized Health Tips</h3>";
+
+    if (sleep < 6) tips += "😴 Get at least 7–8 hrs of sleep.<br>";
+    else tips += "💤 Your sleep cycle is good!<br>";
+
+    if (water < 2) tips += "💧 Drink at least 2–3 liters of water daily.<br>";
+    else tips += "🚰 Good hydration maintained.<br>";
+
+    if (activity === "low") tips += "🏃 Increase activity: 30 min walk daily.<br>";
+    else if (activity === "medium") tips += "💪 Good activity level!<br>";
+    else tips += "🔥 Excellent activity level!<br>";
+
+    if (food === "bad") tips += "🍔 Reduce fast food & sugary items.<br>";
+    else if (food === "average") tips += "🥗 Add fruits & vegetables.<br>";
+    else tips += "🍎 Healthy diet maintained!<br>";
+
+    let smart = document.getElementById("smartTips");
+    smart.style.display = "block";
+    smart.innerHTML = tips;
+}
+
+// PDF Download
+downloadBtn.onclick = () => {
+    html2pdf().from(document.getElementById("reportArea")).save("Diabetes_Report.pdf");
+};
+
+// Rating system
+function rate(n) {
+    alert("Thanks for rating " + n + " stars ❤️");
+    document.getElementById("ratingPopup").classList.remove("active");
+}
+
+</script>
+
+</body>
+</html>
